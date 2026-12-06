@@ -405,7 +405,8 @@ $('#city-grid').addEventListener('keydown',event=>{
  if(target)finishCityMove(handle.dataset.dragCity,target.id,down);
 });
 $('#city-grid').addEventListener('pointerdown',event=>{
- const handle=event.target.closest('[data-drag-city]');if(!handle||event.pointerType==='mouse')return;
+ const handle=event.target.closest('[data-drag-city]');if(!handle||(event.button!==undefined&&event.button!==0))return;
+ event.preventDefault();
  touchCity={id:handle.dataset.dragCity,pointerId:event.pointerId,startY:event.clientY,moved:false,target:null,handle};handle.setPointerCapture?.(event.pointerId);
 });
 $('#city-grid').addEventListener('pointermove',event=>{
