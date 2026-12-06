@@ -118,3 +118,18 @@
 @media(max-width:720px){.app-shell input:not([type=checkbox]){font-size:1rem}}
 @media(pointer:coarse){.city-tile{grid-template-columns:44px minmax(0,1fr) 44px}.city-drag-handle,.city-tile>.city-toggle{width:44px;min-height:44px}.select-trigger,.ore-trigger.add-ore{min-height:36px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Whole-row city dragging and a collapse control at the sidebar divider. */
+.city-tile,.city-tile .city-choice{cursor:grab;touch-action:none;user-select:none}
+.city-tile:active,.city-tile .city-choice:active{cursor:grabbing}
+.city-tile .city-choice>span:first-child{font-size:1.125rem}
+.scope-name,.spot-workspace[data-city-category] .scope-name{font-size:1.15rem}
+.route-city .city-section-header,#picker-city-name{font-size:1.08rem}
+.spot-identity .select-trigger,.select-menu .select-option{font-size:1rem}
+.mining-workspace{position:relative}
+.city-navigation .section-heading{padding-right:24px}
+.mining-workspace>#toggle-city-menu{position:absolute;left:calc(var(--city-menu-width) - 17px);top:0;width:30px;height:30px;min-width:30px;margin:0;z-index:3;transition:left .2s ease,background-color .18s ease,border-color .18s ease,color .18s ease}
+.mining-workspace.city-menu-collapsed>#toggle-city-menu{left:0}
+.city-menu-collapsed .spot-workspace>.scope-heading{padding-left:40px}
+.filter-bar .search{flex:1;width:auto;flex-basis:auto}
+@media(max-width:720px){.city-tile .city-choice>span:first-child{font-size:1.125rem}.mining-workspace>#toggle-city-menu{left:calc(100% - 30px)}.mining-workspace.city-menu-collapsed>#toggle-city-menu{left:0}.city-navigation .section-heading{padding-right:38px}}

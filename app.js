@@ -14,10 +14,10 @@ const icons={
 };
 const icon=key=>'<svg viewBox="0 0 24 24" aria-hidden="true"'+(key==='chevron'?' class="chevron"':'')+'>'+icons[key]+'</svg>';
 const sprite=ore=>ore.sprite?`<img class="ore-sprite" src="assets/ores/${ore.sprite}" alt="" width="28" height="28">`:'<span class="sprite-space" title="Sprite unavailable on the Mining Wiki" aria-hidden="true"></span>';
-let state=createState(),query='',undoState=null,oreTarget=null,selectTarget=null,timer,storageBlocked=false,historyVisible=false,dragged=null,draggedCity=null,touchCity=null,migrated=false;
+let state=createState(),query='',undoState=null,oreTarget=null,selectTarget=null,timer,storageBlocked=false,historyVisible=false,dragged=null,draggedCity=null,touchCity=null,migrated=false,cityClickBlockedUntil=0;
 try{
   const saved=localStorage.getItem(STORAGE_KEY);
-  if(saved){const input=JSON.parse(saved);state=validateState(input);migrated=input.schemaVersion!==5;}
+  if(saved){const input=JSON.parse(saved);state=validateState(input);migrated=input.schemaVersion!==5||input.locations.some(city=>city.name.toLowerCase()==='eleonore'||((city.id==='location-7'||city.systemKey==='falcon')&&city.category!=='special'));}
 }catch{
   storageBlocked=true;$('#storage-warning').hidden=false;
   $('#storage-warning').textContent='Saved data could not be read. Your existing data has been preserved. Import a full backup to recover it.';
@@ -91,7 +91,7 @@ function renderCities(){
  }
  $('#location-count').textContent=visibleCities(state).length;
  const scroll=$('#city-grid').scrollTop;
- $('#city-grid').innerHTML=cities.map(city=>'<div class="city-tile" data-city-category="'+(city.category||'custom')+'" data-city-tile="'+city.id+'"><button class="city-drag-handle" data-drag-city="'+city.id+'" draggable="true" aria-label="Reorder '+esc(city.name)+'" title="Drag to reorder">'+icon('drag')+'</button><button class="city-choice" data-select-city="'+city.id+'" aria-pressed="'+(city.id===state.settings.selectedLocationId)+'" title="'+esc(city.name+' / '+cityCategoryLabel(city))+'"><span>'+esc(city.name)+'</span><span class="city-count"></span></button><button class="city-toggle" data-toggle-city="'+city.id+'" aria-expanded="'+city.open+'" aria-label="'+(city.open?'Minimize ':'Expand ')+esc(city.name)+'">'+icon('chevron')+'</button></div>').join('');
+ $('#city-grid').innerHTML=cities.map(city=>'<div class="city-tile" data-city-category="'+(city.category||'custom')+'" data-city-tile="'+city.id+'"><button class="city-drag-handle" data-drag-city="'+city.id+'" draggable="false" aria-label="Reorder '+esc(city.name)+'" title="Drag to reorder">'+icon('drag')+'</button><button class="city-choice" data-select-city="'+city.id+'" aria-pressed="'+(city.id===state.settings.selectedLocationId)+'" title="'+esc(city.name+' / '+cityCategoryLabel(city))+'"><span>'+esc(city.name)+'</span><span class="city-count"></span></button><button class="city-toggle" data-toggle-city="'+city.id+'" aria-expanded="'+city.open+'" aria-label="'+(city.open?'Minimize ':'Expand ')+esc(city.name)+'">'+icon('chevron')+'</button></div>').join('');
  $('#city-grid').scrollTop=scroll;
 }
 function applyCityMenu(){
@@ -369,6 +369,7 @@ $('#spot-list').addEventListener('dragend',()=>{clearDragMarkers();dragged=null;
 $('#route-end').addEventListener('dragover',event=>{if(dragged){event.preventDefault();clearDragMarkers();$('#route-end').classList.toggle('drop-after',true);}});
 $('#route-end').addEventListener('drop',event=>{if(dragged&&dragged.rotationId===state.activeRotationId){event.preventDefault();const id=dragged.id;commit(null,()=>moveRotationSpot(state,id,null));}});
 $('#city-grid').addEventListener('click',event=>{
+ if(event.detail!==0&&Date.now()<cityClickBlockedUntil){event.preventDefault();return;}
  const toggle=event.target.closest('[data-toggle-city]');if(toggle){toggleCity(toggle.dataset.toggleCity);return;}
  const button=event.target.closest('[data-select-city]');if(!button)return;state.settings.selectedLocationId=button.dataset.selectCity;persist();render();animateCitySelection();
 });
@@ -400,19 +401,22 @@ $('#city-grid').addEventListener('drop',event=>{
 });
 $('#city-grid').addEventListener('dragend',clearCityDrag);
 $('#city-grid').addEventListener('keydown',event=>{
- const handle=event.target.closest('[data-drag-city]');if(!handle||!event.altKey||!['ArrowUp','ArrowDown'].includes(event.key))return;
- event.preventDefault();const cities=orderedCities(state),index=cities.findIndex(city=>city.id===handle.dataset.dragCity),down=event.key==='ArrowDown',target=cities[index+(down?1:-1)];
- if(target)finishCityMove(handle.dataset.dragCity,target.id,down);
+ const tile=event.target.closest('[data-city-tile]');if(!tile||!event.altKey||!['ArrowUp','ArrowDown'].includes(event.key))return;
+ event.preventDefault();const cities=orderedCities(state),index=cities.findIndex(city=>city.id===tile.dataset.cityTile),down=event.key==='ArrowDown',target=cities[index+(down?1:-1)];
+ if(target)finishCityMove(tile.dataset.cityTile,target.id,down);
 });
 $('#city-grid').addEventListener('pointerdown',event=>{
- const handle=event.target.closest('[data-drag-city]');if(!handle||(event.button!==undefined&&event.button!==0))return;
- event.preventDefault();
- touchCity={id:handle.dataset.dragCity,pointerId:event.pointerId,startY:event.clientY,moved:false,target:null,handle};handle.setPointerCapture?.(event.pointerId);
+ const tile=event.target.closest('[data-city-tile]');if(!tile||(event.button!==undefined&&event.button!==0))return;
+ // Preserve ordinary button clicks. Capture the whole row only after a drag starts.
+ if(event.target.closest('[data-drag-city]'))event.preventDefault();
+ touchCity={id:tile.dataset.cityTile,pointerId:event.pointerId,startY:event.clientY,moved:false,target:null,handle:tile};
 });
 $('#city-grid').addEventListener('pointermove',event=>{
  if(!touchCity||event.pointerId!==touchCity.pointerId)return;
  if(!touchCity.moved&&Math.abs(event.clientY-touchCity.startY)<6)return;
- event.preventDefault();touchCity.moved=true;draggedCity=touchCity.id;
+ event.preventDefault();
+ if(!touchCity.moved){closeOreMenu(false);closeSelectMenu(false);touchCity.handle.setPointerCapture?.(event.pointerId);}
+ touchCity.moved=true;draggedCity=touchCity.id;
  touchCity.handle.closest('[data-city-tile]').classList.toggle('city-dragging',true);
  const tile=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-city-tile]');
  touchCity.target=markCityDrop(tile,event.clientY);
@@ -422,6 +426,7 @@ $('#city-grid').addEventListener('pointermove',event=>{
 $('#city-grid').addEventListener('pointerup',event=>{
  if(!touchCity||event.pointerId!==touchCity.pointerId)return;
  const {id,target,moved}=touchCity;touchCity=null;
+ if(moved){event.preventDefault();cityClickBlockedUntil=Date.now()+300;}
  if(moved&&target)finishCityMove(id,target.id,target.after);else clearCityDrag();
 });
 $('#city-grid').addEventListener('pointercancel',()=>{touchCity=null;clearCityDrag();});

@@ -20,7 +20,7 @@
 </nav></details></div>
 </header>
 <div id="storage-warning" class="warning" hidden></div>
-<section class="overview" aria-label="Mining overview">
+<section class="overview" aria-label="Mining overview" hidden>
 <div class="metric"><span>Total mining spots</span><strong id="total">0</strong></div>
 <div class="metric"><span>Completed spots</span><strong id="completed" class="mint">0</strong></div>
 <div class="metric"><span>Remaining spots</span><strong id="remaining">0</strong></div>
@@ -35,8 +35,8 @@
 </section>
 <main class="tracker" id="locations">
 <div class="rotation-bar"><h2>Rotations</h2><div id="rotation-tabs" class="rotation-tabs" role="group" aria-label="Mining rotation"></div><button id="add-rotation" class="icon-button" title="Create rotation" aria-label="Create rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-<div class="filter-bar"><button id="toggle-city-menu" class="icon-button" aria-label="Collapse city menu" title="Collapse city menu" aria-expanded="true" aria-controls="city-navigation"><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Find a city, spot or ore" aria-label="Find a location or spot" autocomplete="off"></label><div class="filter-tabs" role="group" aria-label="Spot status"><button data-filter="all" aria-pressed="true">All</button><button data-filter="remaining" aria-pressed="false">Remaining</button><button data-filter="completed" aria-pressed="false">Completed</button></div></div>
-<div class="mining-workspace">
+<div class="filter-bar"><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Find a city, spot or ore" aria-label="Find a location or spot" autocomplete="off"></label><div class="filter-tabs" role="group" aria-label="Spot status"><button data-filter="all" aria-pressed="true">All</button><button data-filter="remaining" aria-pressed="false">Remaining</button><button data-filter="completed" aria-pressed="false">Completed</button></div></div>
+<div class="mining-workspace"><button id="toggle-city-menu" class="icon-button" aria-label="Collapse city menu" title="Collapse city menu" aria-expanded="true" aria-controls="city-navigation"><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
 <aside id="city-navigation" class="city-navigation" aria-label="Cities"><div class="city-navigation-inner"><div class="section-heading"><h2>Locations <span id="location-count">32</span></h2><button class="icon-button" id="add-location" title="Add location" aria-label="Add location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <form id="location-form" class="location-form" hidden><input id="new-location" aria-label="New location name" placeholder="Location name" maxlength="160" autocomplete="off" required><button class="button primary" type="submit">Add</button><button class="icon-button" type="button" id="cancel-location" title="Cancel" aria-label="Cancel adding location">&#215;</button><span id="location-error" role="alert"></span></form>
 <div class="list-options"><label><input id="with-spots" type="checkbox">With spots only</label></div>

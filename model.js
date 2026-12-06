@@ -20,14 +20,14 @@ export const ORE_MAP = new Map(ORES.map(ore => [ore.id, ore]));
 // Standard locations retain stable identities even when their display names change.
 const LEGACY_DEFAULTS=['Abukir','Arak','Belvez','Cirone','Coldridge','Dynahall','Eschen','Falcon','Foreign Lands','Forgula','Garrogat','Holdangraff','Icenhaal','Louserett','Luana','Lucindel','Mauren','Mejborn','Mittenhoff','Neve',"Nordag's Isle",'Novus','Osaris','Sanctrum','Shakir','Sheol','Stonehome','Thoris','Vilias','Vindia','Winterbay','Yehsha'];
 const FREE_NAMES=new Set(['Arak','Belvez','Dynahall','Eschen','Holdangraff','Louserett','Lucindel','Mauren','Mejborn','Mittenhoff','Neve','Thoris','Vilias','Vindia','Winterbay']);
-const SPECIAL_NAMES=new Set(['Sanctum','Eleonore','Sheol']);
+const SPECIAL_NAMES=new Set(['Sanctum','Elunor','Falcon','Sheol']);
 const cityKey=name=>name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const standardName=name=>name==='Sanctrum'?'Sanctum':name;
+const standardName=name=>name==='Sanctrum'?'Sanctum':name.toLowerCase()==='eleonore'?'Elunor':name;
 const retiredName=name=>['novus','nordag island',"nordag's isle","nordag's island",'nordag isle'].includes(name.toLowerCase());
 const STANDARD_CITIES=LEGACY_DEFAULTS.filter(name=>!retiredName(name)).map(name=>{
  const display=standardName(name);return {id:'location-'+LEGACY_DEFAULTS.indexOf(name),name:display,systemKey:cityKey(display),category:SPECIAL_NAMES.has(display)?'special':FREE_NAMES.has(display)?'free':'premium',archived:false};
 });
-STANDARD_CITIES.push({id:'location-eleonore',name:'Eleonore',systemKey:'eleonore',category:'special',archived:false});
+STANDARD_CITIES.push({id:'location-eleonore',name:'Elunor',systemKey:'eleonore',category:'special',archived:false});
 export const LOCATIONS=STANDARD_CITIES.map(city=>city.name).sort((a,b)=>a.localeCompare(b,'en'));
 const STANDARD_BY_KEY=new Map(STANDARD_CITIES.map(city=>[city.systemKey,city]));
 const STANDARD_BY_ID=new Map(STANDARD_CITIES.map(city=>[city.id,city]));
@@ -58,7 +58,7 @@ function normalizeCatalog(input){
  for(const city of out.locations){
   const standard=STANDARD_BY_ID.get(city.id)||STANDARD_BY_KEY.get(city.systemKey);
   const retiredKey=RETIRED_BY_ID.get(city.id);
-  if(standard){city.systemKey=standard.systemKey;city.category=standard.category;city.archived=false;if(city.name==='Sanctrum')city.name='Sanctum';}
+  if(standard){city.systemKey=standard.systemKey;city.category=standard.category;city.archived=false;if(city.name==='Sanctrum')city.name='Sanctum';if(standard.systemKey==='eleonore'&&city.name.toLowerCase()==='eleonore')city.name='Elunor';}
   else if(retiredKey||(previousVersion<5&&retiredName(city.name))){city.systemKey=retiredKey||null;city.category=null;city.archived=true;}
   else{if(city.systemKey&&!['retired-nordag','retired-novus'].includes(city.systemKey))fail('Unknown standard city.');city.systemKey=city.systemKey||null;city.category=null;city.archived=Boolean(city.archived);}
   if(city.systemKey){if(seen.has(city.systemKey))fail('Duplicate standard city.');seen.add(city.systemKey);}
@@ -67,7 +67,7 @@ function normalizeCatalog(input){
  for(const standard of STANDARD_CITIES){
   if(seen.has(standard.systemKey))continue;
   const existing=out.locations.find(city=>!city.systemKey&&!city.archived&&standardName(city.name).toLowerCase()===standard.name.toLowerCase());
-  if(existing){existing.systemKey=standard.systemKey;existing.category=standard.category;if(existing.name==='Sanctrum')existing.name='Sanctum';}
+  if(existing){existing.systemKey=standard.systemKey;existing.category=standard.category;existing.name=standardName(existing.name);}
   else{const id=used.has(standard.id)?uid():standard.id;used.add(id);out.locations.push({...standard,id,open:true});}
   seen.add(standard.systemKey);
  }
