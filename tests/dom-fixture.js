@@ -23,6 +23,7 @@ class Element {
   querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
   contains(element){return element===this||this.querySelectorAll('*').includes(element);}
   addEventListener(type,handler,options={}){(this.listeners[type]??=[]).push({handler,once:options.once});}
+  dispatchEvent(event){this.emit(event.type,event);return !event.defaultPrevented;}
   async emit(type,props={}){const e={type,target:this,key:'',preventDefault(){this.defaultPrevented=true;},...props};const path=[];for(let p=this;p;p=p.parentElement)path.push(p);const promises=[];for(const p of path){for(const l of [...(p.listeners[type]||[])]){if(l.once)p.listeners[type]=p.listeners[type].filter(x=>x!==l);promises.push(l.handler(e));}}await Promise.all(promises);}
   click(){if(this.disabled)return Promise.resolve();if(this.tagName==='A'&&this.download)this.ownerDocument.downloads.push({href:this.href,filename:this.download});return this.emit('click');}
   focus(){this.ownerDocument.activeElement=this;} select(){} blur(){this.ownerDocument.activeElement=this.ownerDocument.body;return this.emit('focusout');}
@@ -54,16 +55,16 @@ function parse(html,root,document){
     else stack.at(-1).children.push(token);
   }
 }
-export function launch(saved=new Map(),address='https://example.test/mining/',standalone=false){
+export function launch(saved=new Map(),address='https://example.test/mining/',standalone=false,htmlOverride=null){
   const document=new Element('document',null);document.ownerDocument=document;document.downloads=[];
   document.createElement=tag=>new Element(tag,document);document.getElementById=id=>document.querySelector(`[id="${id}"]`);document.execCommand=()=>true;
-  const html=readFileSync(new URL(standalone?'../dist/Medivia-Mining-Tracker-Preview.html':'../index.html',import.meta.url),'utf8');
-  parse(html.replace(/<script[\s\S]*?<\/script>/g,''),document,document);document.body=document.querySelector('body');document.activeElement=document.body;
+  const html=htmlOverride??readFileSync(new URL(standalone?'../dist/Medivia-Mining-Tracker-Preview.html':'../index.html',import.meta.url),'utf8');
+  parse(html.replace(/<script[\s\S]*?<\/script>/g,''),document,document);document.body=document.querySelector('body')||document.querySelector('#medivia-mining-preview');document.activeElement=document.body;
   const blobs=new Map(),globalEvents={},clipboard=[];let blobId=0;
-  const sandbox={document,localStorage:{getItem:key=>saved.get(key)||null,setItem:(key,value)=>saved.set(key,value)},crypto:{randomUUID},navigator:{clipboard:{writeText:async text=>clipboard.push(text)}},location:new URL(address),innerWidth:1200,innerHeight:900,Blob,URL:{createObjectURL:blob=>{const id=`blob:test-${blobId++}`;blobs.set(id,blob);return id;},revokeObjectURL:()=>{}},setTimeout:()=>1,clearTimeout:()=>{},addEventListener:(type,fn)=>(globalEvents[type]??=[]).push(fn),console};
+  const sandbox={document,localStorage:{getItem:key=>saved.get(key)||null,setItem:(key,value)=>saved.set(key,value)},crypto:{randomUUID},navigator:{clipboard:{writeText:async text=>clipboard.push(text)}},location:new URL(address),innerWidth:1200,innerHeight:900,Blob,Event:class {constructor(type,options={}){this.type=type;Object.assign(this,options);}},URL:{createObjectURL:blob=>{const id=`blob:test-${blobId++}`;blobs.set(id,blob);return id;},revokeObjectURL:()=>{}},setTimeout:()=>1,clearTimeout:()=>{},addEventListener:(type,fn)=>(globalEvents[type]??=[]).push(fn),console};
   const model=readFileSync(new URL('../model.js',import.meta.url),'utf8').replaceAll('export ','');
   const app=readFileSync(new URL('../app.js',import.meta.url),'utf8').replace(/^import[^\n]+\n/,'');
-  const source=standalone?html.match(/<script>([\s\S]*?)<\/script>/)[1]:`(()=>{${model}\n${app}\n})()`;
+  const source=standalone||htmlOverride?html.match(/<script>([\s\S]*?)<\/script>/)[1]:`(()=>{${model}\n${app}\n})()`;
   vm.runInNewContext(source,sandbox,{timeout:5000});
   return {document,saved,blobs,clipboard,$:s=>document.querySelector(s),all:s=>document.querySelectorAll(s),state:()=>JSON.parse(saved.get('medivia-mining-tracker:v1')),emitGlobal:async(type,event)=>Promise.all((globalEvents[type]||[]).map(fn=>fn(event)))};
 }
