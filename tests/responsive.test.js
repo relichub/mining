@@ -48,6 +48,18 @@ test('touch city reordering works, while a cancelled gesture leaves the order un
  assert.deepEqual(ui.state(),before);
 });
 
+test('mouse dragging reorders cities with pointer capture and ignores secondary buttons',async()=>{
+ const ui=uiFor(seeded()),handle=ui.$('[data-drag-city="location-1"]');
+ ui.document.elementFromPoint=()=>ui.$('[data-city-tile="location-0"]');
+ await handle.emit('pointerdown',{pointerType:'mouse',button:0,pointerId:1,clientY:180});
+ await handle.emit('pointermove',{pointerType:'mouse',pointerId:1,clientY:101,clientX:20});
+ await handle.emit('pointerup',{pointerType:'mouse',pointerId:1,clientY:101});assert.equal(menuOrder(ui)[0],'location-1');
+ const before=clone(ui.state());const other=ui.$('[data-drag-city="location-25"]');
+ await other.emit('pointerdown',{pointerType:'mouse',button:2,pointerId:2,clientY:180});
+ await other.emit('pointermove',{pointerType:'mouse',pointerId:2,clientY:101,clientX:20});
+ await other.emit('pointerup',{pointerType:'mouse',pointerId:2,clientY:101});assert.deepEqual(ui.state(),before);
+});
+
 test('custom city and ore dropdowns commit edits and remain mounted throughout fade-out',async()=>{
  const ui=uiFor(seeded());const trigger=ui.$('.spot-identity [data-select-trigger]');await trigger.click();
  assert.ok(ui.$('#select-menu').classList.contains('is-open'));assert.equal(ui.$('#select-menu').getAttribute('aria-hidden'),'false');
