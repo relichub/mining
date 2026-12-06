@@ -33,6 +33,24 @@ const STANDARD_BY_KEY=new Map(STANDARD_CITIES.map(city=>[city.systemKey,city]));
 const STANDARD_BY_ID=new Map(STANDARD_CITIES.map(city=>[city.id,city]));
 const RETIRED_BY_ID=new Map([['location-20','retired-nordag'],['location-21','retired-novus']]);
 export const visibleCities=state=>state.locations.filter(city=>!city.archived);
+function cityOrder(locations, saved) {
+ const known=new Set(locations.map(city=>city.id)),seen=new Set(),order=[];
+ for(const id of Array.isArray(saved)?saved:[])if(known.has(id)&&!seen.has(id)){seen.add(id);order.push(id);}
+ for(const city of [...locations].sort((a,b)=>a.name.localeCompare(b.name,'en')))if(!seen.has(city.id))order.push(city.id);
+ return order;
+}
+export function orderedCities(state) {
+ const ranks=new Map(cityOrder(state.locations,state.settings.cityOrder).map((id,index)=>[id,index]));
+ return visibleCities(state).sort((a,b)=>ranks.get(a.id)-ranks.get(b.id));
+}
+export function moveCity(state,id,targetId,after=false) {
+ const visible=new Set(visibleCities(state).map(city=>city.id));
+ if(!visible.has(id)||(targetId!==null&&!visible.has(targetId)))fail('Unknown city.');
+ if(id===targetId)return;
+ const order=cityOrder(state.locations,state.settings.cityOrder).filter(value=>value!==id);
+ const index=targetId===null?order.length:order.indexOf(targetId)+(after?1:0);
+ order.splice(index,0,id);state.settings.cityOrder=order;
+}
 export const isFixedCity=city=>Boolean(city&&(city.systemKey||STANDARD_BY_ID.has(city.id)||RETIRED_BY_ID.has(city.id)));
 export const cityCategoryLabel=city=>({free:'Free Account Cities',premium:'Premium Account Cities',special:'Special Locations'}[city.category]||'Custom location');
 function normalizeCatalog(input){
@@ -72,7 +90,7 @@ export const emptyCounts=()=>Object.fromEntries(ORES.map(ore=>[ore.id,0]));
 export function createState(){
  return {schemaVersion:5,locations:STANDARD_CITIES.map(city=>({...city,open:true})),
   spots:[],rotations:[],history:[],activeRotationId:null,
-  settings:{view:'general',filter:'all',withSpots:false,compact:true,selectedLocationId:'location-0',cityMenuCollapsed:false}};
+  settings:{view:'general',filter:'all',withSpots:false,compact:true,selectedLocationId:'location-0',cityMenuCollapsed:false,cityOrder:cityOrder(STANDARD_CITIES)}};
 }
 
 function fail(message){throw new Error(message);}
@@ -213,7 +231,7 @@ export function validateState(input){
   settings:{view:source.view==='rotation'&&activeRotationId?'rotation':'general',
    filter:['all','remaining','completed'].includes(source.filter)?source.filter:'all',
    withSpots:source.withSpots===true,compact:source.compact!==false,
-   selectedLocationId:cityIds.has(source.selectedLocationId)?source.selectedLocationId:(locations[0]?.id??null),cityMenuCollapsed:source.cityMenuCollapsed===true}};
+   selectedLocationId:cityIds.has(source.selectedLocationId)?source.selectedLocationId:(locations[0]?.id??null),cityMenuCollapsed:source.cityMenuCollapsed===true,cityOrder:cityOrder(locations,source.cityOrder)}};
  for(const rotation of rotations)collectionSummary(result,rotation.id);
  return result;
 }
@@ -326,6 +344,7 @@ export function deleteGeneralCity(state,locationId,confirmed=false){
  for(const spot of spots)deleteGeneralSpot(state,spot.id,true);
  for(const rotation of state.rotations)rotation.locationIds=rotation.locationIds.filter(id=>id!==locationId);
  state.locations=state.locations.filter(c=>c.id!==locationId);
+ state.settings.cityOrder=cityOrder(state.locations,state.settings.cityOrder);
  if(state.settings.selectedLocationId===locationId)state.settings.selectedLocationId=state.locations[0]?.id??null;
 }
 export function createRotation(state){
