@@ -31,7 +31,7 @@ test('custom cities can be deleted with references removed and their collected t
 test('categories use distinct Free/Premium/Special metadata and exclude the retired menu entries',()=>{
  const s=createState(),byName=name=>s.locations.find(c=>c.name===name);
  assert.equal(byName('Eschen').category,'free');assert.equal(byName('Arak').category,'free');assert.equal(byName('Abukir').category,'premium');assert.equal(byName('Forgula').category,'premium');
- for(const name of ['Sanctum','Eleonore','Sheol']){assert.equal(byName(name).category,'special');assert.equal(isFixedCity(byName(name)),true);}
+ for(const name of ['Sanctum','Elunor','Falcon','Sheol']){assert.equal(byName(name).category,'special');assert.equal(isFixedCity(byName(name)),true);}
  assert.equal(cityCategoryLabel(byName('Eschen')),'Free Account Cities');assert.ok(!visibleCities(s).some(c=>/novus|nordag/i.test(c.name)));
 });
 test('old records in removed locations retain their spots, references and progress without remaining in the menu',()=>{

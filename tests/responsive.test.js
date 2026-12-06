@@ -79,3 +79,43 @@ test('animated rotation dropdowns add only General cities and their existing spo
  assert.equal(ui.state().rotations[0].entries[0].spotId,ui.state().spots[0].id);assert.equal(ui.$('#total').textContent,'1');assert.equal(ui.$('.city-route-tools [data-select-trigger]').disabled,true);
  await ui.$('#toggle-city-menu').click();assert.equal(ui.$('#toggle-city-menu').getAttribute('aria-label'),'Expand city menu');assert.equal(ui.$('#toggle-city-menu').getAttribute('aria-hidden'),null);
 });
+
+test('the complete city row supports dragging without triggering selection or collapse',async()=>{
+ for(const selector of ['.city-choice','.city-choice span','.city-count','.city-toggle','[data-city-tile="location-1"]']){
+  const ui=uiFor(seeded()),tile=ui.$('[data-city-tile="location-1"]'),source=selector.startsWith('[data-city-tile')?tile:tile.querySelector(selector);
+  ui.document.elementFromPoint=()=>ui.$('[data-city-tile="location-0"]');
+  await source.emit('pointerdown',{pointerType:'mouse',button:0,pointerId:8,clientY:180});
+  await source.emit('pointermove',{pointerType:'mouse',pointerId:8,clientY:101,clientX:150});
+  await source.emit('pointerup',{pointerType:'mouse',pointerId:8,clientY:101});
+  assert.equal(menuOrder(ui)[0],'location-1');assert.equal(ui.state().settings.selectedLocationId,'location-0');assert.equal(ui.state().locations.find(c=>c.id==='location-1').open,true);
+  await ui.$('[data-select-city="location-1"]').emit('click',{detail:1});assert.equal(ui.state().settings.selectedLocationId,'location-0');
+  await ui.$('[data-select-city="location-1"]').emit('click',{detail:0});assert.equal(ui.state().settings.selectedLocationId,'location-1');
+ }
+});
+
+test('ordinary city clicks and toggle clicks still work without a drag',async()=>{
+ const ui=uiFor(seeded()),choice=ui.$('[data-select-city="location-1"]');
+ await choice.emit('pointerdown',{pointerType:'touch',button:0,pointerId:10,clientY:100});
+ await choice.emit('pointerup',{pointerType:'touch',pointerId:10,clientY:101});await choice.emit('click',{detail:1});
+ assert.equal(ui.state().settings.selectedLocationId,'location-1');
+ const toggle=ui.$('[data-city-tile="location-1"] [data-toggle-city]');
+ await toggle.emit('pointerdown',{pointerType:'mouse',button:0,pointerId:11,clientY:100});await toggle.emit('pointerup',{pointerType:'mouse',pointerId:11,clientY:101});await toggle.emit('click',{detail:1});
+ assert.equal(ui.state().locations.find(city=>city.id==='location-1').open,false);
+});
+
+test('the overview is hidden and the divider toggle remains outside the collapsed navigation',async()=>{
+ const ui=uiFor(seeded());assert.equal(ui.$('.overview').hidden,true);
+ assert.equal(ui.$('#toggle-city-menu').parentElement,ui.$('.mining-workspace'));
+ assert.equal(ui.$('#toggle-city-menu').closest('#city-navigation'),null);assert.equal(ui.$('#toggle-city-menu').closest('.filter-bar'),null);
+ await ui.$('#toggle-city-menu').click();assert.equal(ui.$('#city-navigation').getAttribute('inert'),'');assert.equal(ui.$('#toggle-city-menu').getAttribute('aria-expanded'),'false');
+ await ui.$('#toggle-city-menu').click();assert.equal(ui.$('#city-navigation').getAttribute('inert'),null);
+});
+
+test('Elunor migration and Falcon recategorization preserve identities, spots, order, rotations and sessions',()=>{
+ const old=seeded(),elunor=old.locations.find(city=>city.systemKey==='eleonore'),falcon=old.locations.find(city=>city.systemKey==='falcon');
+ elunor.name='Eleonore';falcon.category='premium';const mine=addGeneralSpot(old,elunor.id,'Elunor mine');createRotation(old);addRotationSpot(old,elunor.id,mine.id);adjustCollection(old,'copper',1);saveSession(old);
+ const migrated=validateState(old);
+ assert.equal(migrated.locations.find(city=>city.id===elunor.id).name,'Elunor');assert.equal(migrated.locations.find(city=>city.id===falcon.id).category,'special');
+ assert.equal(migrated.locations.length,old.locations.length);assert.deepEqual(migrated.spots,old.spots);assert.deepEqual(migrated.rotations,old.rotations);assert.deepEqual(migrated.history,old.history);assert.deepEqual(migrated.settings.cityOrder,old.settings.cityOrder);
+ const ui=uiFor(old);assert.equal(ui.state().locations.find(city=>city.id===elunor.id).name,'Elunor');assert.equal(ui.state().locations.find(city=>city.id===falcon.id).category,'special');
+});
