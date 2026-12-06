@@ -1,0 +1,13 @@
+{
+  "name": "medivia-mining-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A compact, browser-local Medivia mining tracker.",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "pretest": "node scripts/build.mjs",
+    "test": "node --test --test-timeout=30000",
+    "build": "node scripts/build.mjs"
+  }
+}

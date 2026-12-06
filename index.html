@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101113"><meta name="description" content="Medivia Mining Tracker"><title>Medivia Mining Tracker</title>
+<link rel="icon" type="image/png" href="assets/pick.png"><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#locations">Skip to mining spots</a>
+<div class="app-shell">
+<header class="app-header">
+<div class="brand"><img class="pick" src="assets/pick.png" alt="" width="32" height="32"><h1>Medivia <span>Mining Tracker</span></h1></div>
+<div class="header-actions"><span id="save-status" role="status">Saved</span><details class="tools"><summary aria-label="Main menu" title="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary>
+<nav class="tools-menu" aria-label="Main menu">
+<button id="show-history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6m2-3v5l3 2"/></svg>History</button>
+<button id="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-4 4 4-4 4 4M5 13v7h14v-7"/></svg>Export</button>
+<button id="import"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-4-4 4 4 4-4M5 13v7h14v-7"/></svg>Import</button>
+<button id="copy-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-6 8-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m4 0 1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0"/></svg>Copy Link</button>
+<hr><a class="beer-support" href="https://buymeacoffee.com/dmcpb" rel="noopener"><svg viewBox="0 0 32 32" width="25" height="25" aria-hidden="true"><path d="M8 10h15v17H8z" fill="#c99b37" stroke="#f4d786" stroke-width="1.5"></path><path d="M23 13h4c4 0 4 9 0 9h-4" fill="none" stroke="#e6bf68" stroke-width="3"></path><path d="M9 10c-5-1-4-7 0-7 2-3 6-2 7 0 4-2 8 1 7 5v3H9z" fill="#fff0cf"></path><path d="M12 14v9m6-9v9" stroke="#ffdf7c" stroke-width="2" stroke-linecap="round"></path></svg><span>Pay Me a Beer</span></a>
+<hr><label><input id="compact" type="checkbox" checked>Compact rows</label>
+</nav></details></div>
+</header>
+<div id="storage-warning" class="warning" hidden></div>
+<section class="overview" aria-label="Mining overview">
+<div class="metric"><span>Total mining spots</span><strong id="total">0</strong></div>
+<div class="metric"><span>Completed spots</span><strong id="completed" class="mint">0</strong></div>
+<div class="metric"><span>Remaining spots</span><strong id="remaining">0</strong></div>
+<div class="metric"><span>Total ores collected</span><strong id="ores" class="sand">0</strong></div>
+<div class="overall"><div><span id="progress-label">No rotation selected</span><strong id="percent">0%</strong></div><progress id="overall-progress" max="100" value="0" aria-label="Overall mining progress"></progress></div>
+</section>
+<section id="mining-view">
+<section class="collection-section" aria-label="Ore collection">
+<h2>Ores</h2><div id="ore-palette" class="ore-palette"></div>
+<div class="collection-heading"><h2>Collected Ores <span id="collection-total">0</span></h2><button class="button" id="save-session"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l3 3v15H4V3h1Zm3 0v6h8V3M8 21v-8h8v8"/></svg>Save session</button></div>
+<div id="collected-ores" class="collected-ores"></div>
+</section>
+<main class="tracker" id="locations">
+<div class="rotation-bar"><h2>Rotations</h2><div id="rotation-tabs" class="rotation-tabs" role="group" aria-label="Mining rotation"></div><button id="add-rotation" class="icon-button" title="Create rotation" aria-label="Create rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<div class="filter-bar"><button id="toggle-city-menu" class="icon-button" aria-label="Collapse city menu" title="Collapse city menu" aria-expanded="true" aria-controls="city-navigation"><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Find a city, spot or ore" aria-label="Find a location or spot" autocomplete="off"></label><div class="filter-tabs" role="group" aria-label="Spot status"><button data-filter="all" aria-pressed="true">All</button><button data-filter="remaining" aria-pressed="false">Remaining</button><button data-filter="completed" aria-pressed="false">Completed</button></div></div>
+<div class="mining-workspace">
+<aside id="city-navigation" class="city-navigation" aria-label="Cities"><div class="city-navigation-inner"><div class="section-heading"><h2>Locations <span id="location-count">32</span></h2><button class="icon-button" id="add-location" title="Add location" aria-label="Add location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+<form id="location-form" class="location-form" hidden><input id="new-location" aria-label="New location name" placeholder="Location name" maxlength="160" autocomplete="off" required><button class="button primary" type="submit">Add</button><button class="icon-button" type="button" id="cancel-location" title="Cancel" aria-label="Cancel adding location">&#215;</button><span id="location-error" role="alert"></span></form>
+<div class="list-options"><label><input id="with-spots" type="checkbox">With spots only</label></div>
+<div class="city-legend" aria-label="City categories"><span data-city-category="free" title="Free Account Cities">Free</span><span data-city-category="premium" title="Premium Account Cities">Premium</span><span data-city-category="special" title="Special Locations">Special</span></div><div id="city-grid" class="city-grid"></div>
+<div id="rotation-picker" class="rotation-picker" hidden><div class="section-heading"><h3 id="picker-city-name"></h3><button id="add-selected-city" class="icon-button" aria-label="Add city to rotation" title="Add city to rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="picker-spots-body" class="city-content"><div class="city-content-inner"><div id="picker-spots"></div></div></div></div>
+</div></aside>
+<section class="spot-workspace" aria-label="Mining spots"><div class="section-heading scope-heading"><button id="toggle-scope-city" class="city-toggle scope-city-toggle" data-toggle-city="" aria-label="Minimize city"><svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button><input id="scope-name" class="scope-name" aria-label="Location name" maxlength="160" autocomplete="off" spellcheck="false"><div class="scope-tools"><button id="edit-scope" class="icon-button" aria-label="Edit name" title="Edit name"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14v6Z"/></svg></button><button id="duplicate-rotation" class="icon-button" aria-label="Duplicate rotation" title="Duplicate rotation" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8h13v13H8zM3 16V3h13"/></svg></button><button id="delete-scope" class="icon-button danger" aria-label="Delete location" title="Delete location"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button><button class="button primary" id="add-spot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add spot</button></div></div>
+<div id="rotation-city-controls" class="rotation-city-controls" hidden><select id="rotation-city-select" aria-label="Add a General city to rotation"><option value="">Add city...</option></select></div><div id="catalog-body" class="city-content"><div class="city-content-inner"><div id="spot-list"></div><div id="route-end" hidden></div>
+<div id="no-results" class="no-results" hidden><button id="clear-filters" class="text-button">Clear filters</button></div>
+<div class="tracker-bottom"><span id="list-caption"></span><button id="reset" class="text-button reset-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg>Reset progress</button></div></div></div>
+</section>
+</div></main>
+</section>
+<section id="history-view" hidden aria-label="Mining history"><div class="section-heading"><h2>History <span id="history-count">0</span></h2><div class="history-actions"><button class="button" id="export-history">Export history</button><button class="button" id="close-history">Close</button></div></div><div id="history-list"></div></section>
+</div>
+<div id="ore-tooltip" class="ore-tooltip" role="tooltip" aria-hidden="true"></div><div id="ore-menu" class="ore-menu" role="listbox" aria-label="Choose an ore" hidden></div>
+<div id="toast" class="toast" role="status" hidden><span id="toast-message"></span><button id="undo" hidden>Undo</button><button id="dismiss-toast" aria-label="Dismiss notification">&#215;</button></div>
+<dialog id="confirm-dialog"><form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-copy"></p><div><button class="button" value="cancel">Cancel</button><button id="confirm-action" class="button primary" value="confirm">Confirm</button></div></form></dialog>
+<input id="backup-file" type="file" accept="application/json,.json" hidden>
+<script type="module" src="app.js"></script>
+</body></html>
