@@ -1,0 +1,353 @@
+{
+  "schemaVersion": 3,
+  "locations": [
+    {
+      "id": "location-0",
+      "name": "Abukir",
+      "open": true,
+      "spots": [
+        {
+          "id": "20935fe8-8bf7-475a-9ed1-f0518b42ae8d",
+          "name": "Mine A",
+          "ores": [
+            {
+              "ore": "copper",
+              "quantity": 3
+            },
+            {
+              "ore": "gold",
+              "quantity": 2
+            }
+          ],
+          "completed": true
+        }
+      ]
+    },
+    {
+      "id": "location-1",
+      "name": "Arak",
+      "open": false,
+      "spots": [
+        {
+          "id": "01d1dab7-b8af-44f7-9328-35cc2a84c10b",
+          "name": "Mine B",
+          "ores": [
+            {
+              "ore": "copper",
+              "quantity": 0
+            }
+          ],
+          "completed": false
+        }
+      ]
+    },
+    {
+      "id": "location-2",
+      "name": "Belvez",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-3",
+      "name": "Cirone",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-4",
+      "name": "Coldridge",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-5",
+      "name": "Dynahall",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-6",
+      "name": "Eschen",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-7",
+      "name": "Falcon",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-8",
+      "name": "Foreign Lands",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-9",
+      "name": "Forgula",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-10",
+      "name": "Garrogat",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-11",
+      "name": "Holdangraff",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-12",
+      "name": "Icenhaal",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-13",
+      "name": "Louserett",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-14",
+      "name": "Luana",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-15",
+      "name": "Lucindel",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-16",
+      "name": "Mauren",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-17",
+      "name": "Mejborn",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-18",
+      "name": "Mittenhoff",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-19",
+      "name": "Neve",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-20",
+      "name": "Nordag's Isle",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-21",
+      "name": "Novus",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-22",
+      "name": "Osaris",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-23",
+      "name": "Sanctrum",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-24",
+      "name": "Shakir",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-25",
+      "name": "Sheol",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-26",
+      "name": "Stonehome",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-27",
+      "name": "Thoris",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-28",
+      "name": "Vilias",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-29",
+      "name": "Vindia",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-30",
+      "name": "Winterbay",
+      "open": false,
+      "spots": []
+    },
+    {
+      "id": "location-31",
+      "name": "Yehsha",
+      "open": false,
+      "spots": []
+    }
+  ],
+  "collection": {
+    "copper": 0,
+    "silver": 4,
+    "phenakite": 0,
+    "chalcopyrite": 0,
+    "vanadinite": 0,
+    "bornite": 0,
+    "wolframite": 0,
+    "gold": 0,
+    "carnotite": 0,
+    "heliodor": 0,
+    "meteorite": 0,
+    "hellstone": 0,
+    "voidsteel": 0,
+    "luminite": 0
+  },
+  "history": [
+    {
+      "id": "89f29eaf-8606-4bcc-9a90-924f8ff8ca53",
+      "savedAt": "2026-12-06T17:09:16.780Z",
+      "quantities": {
+        "copper": 0,
+        "silver": 0,
+        "phenakite": 0,
+        "chalcopyrite": 0,
+        "vanadinite": 0,
+        "bornite": 0,
+        "wolframite": 0,
+        "gold": 9,
+        "carnotite": 0,
+        "heliodor": 0,
+        "meteorite": 0,
+        "hellstone": 1,
+        "voidsteel": 0,
+        "luminite": 0
+      },
+      "rotationName": "Rotation 2"
+    }
+  ],
+  "rotations": [
+    {
+      "id": "d3364a3f-f520-471e-96c2-7c8bf187a7a9",
+      "name": "Rotation 1",
+      "entries": [
+        {
+          "id": "252adbbf-766a-4bee-8e29-24b7a64e2cbc",
+          "name": "Mine A",
+          "locationId": "location-0",
+          "cityName": "Abukir",
+          "sourceSpotId": "20935fe8-8bf7-475a-9ed1-f0518b42ae8d",
+          "completed": true,
+          "ores": [
+            {
+              "ore": "copper",
+              "quantity": 7
+            },
+            {
+              "ore": "gold",
+              "quantity": 0
+            }
+          ]
+        }
+      ],
+      "collection": {
+        "copper": 0,
+        "silver": 0,
+        "phenakite": 0,
+        "chalcopyrite": 0,
+        "vanadinite": 0,
+        "bornite": 0,
+        "wolframite": 0,
+        "gold": 0,
+        "carnotite": 0,
+        "heliodor": 0,
+        "meteorite": 0,
+        "hellstone": 0,
+        "voidsteel": 0,
+        "luminite": 0
+      }
+    },
+    {
+      "id": "e3388ca4-9966-4a76-a1a2-ae808bb4e90b",
+      "name": "Rotation 2",
+      "entries": [
+        {
+          "id": "614b26db-a013-495d-a734-03738b69cd3c",
+          "name": "Mine A",
+          "locationId": "location-0",
+          "cityName": "Abukir",
+          "sourceSpotId": "20935fe8-8bf7-475a-9ed1-f0518b42ae8d",
+          "completed": false,
+          "ores": [
+            {
+              "ore": "copper",
+              "quantity": 0
+            },
+            {
+              "ore": "gold",
+              "quantity": 9
+            }
+          ]
+        }
+      ],
+      "collection": {
+        "copper": 0,
+        "silver": 0,
+        "phenakite": 0,
+        "chalcopyrite": 0,
+        "vanadinite": 0,
+        "bornite": 0,
+        "wolframite": 0,
+        "gold": 0,
+        "carnotite": 0,
+        "heliodor": 0,
+        "meteorite": 0,
+        "hellstone": 1,
+        "voidsteel": 0,
+        "luminite": 0
+      }
+    }
+  ],
+  "activeRotationId": "e3388ca4-9966-4a76-a1a2-ae808bb4e90b",
+  "settings": {
+    "filter": "all",
+    "withSpots": false,
+    "compact": true,
+    "selectedLocationId": "location-0"
+  }
+}
